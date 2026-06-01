@@ -52,8 +52,25 @@ export async function updateLocationName(runId: string, locationId: string, name
   await update(ref(getDb(), `runs/${runId}/locations/${locationId}`), { name });
 }
 
-export async function removeLocation(runId: string, locationId: string): Promise<void> {
-  await remove(ref(getDb(), `runs/${runId}/locations/${locationId}`));
+export async function removeLocation(runId: string, locationId: string, run?: Run): Promise<void> {
+  const flatUpdates: Record<string, null> = {
+    [`runs/${runId}/locations/${locationId}`]: null,
+  };
+
+  if (run) {
+    for (const [id, p] of Object.entries(run.pokemon || {})) {
+      if (p.locationId === locationId) {
+        flatUpdates[`runs/${runId}/pokemon/${id}`] = null;
+      }
+    }
+    for (const [id, fc] of Object.entries(run.failedCatches || {})) {
+      if (fc.locationId === locationId) {
+        flatUpdates[`runs/${runId}/failedCatches/${id}`] = null;
+      }
+    }
+  }
+
+  await update(ref(getDb()), flatUpdates);
 }
 
 export async function updateLocationOrder(runId: string, locations: Record<string, LocationEntry>): Promise<void> {

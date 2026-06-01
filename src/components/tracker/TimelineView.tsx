@@ -41,7 +41,7 @@ export function TimelineView({ run }: Props) {
 
   const handleDeleteLocation = async (locationId: string) => {
     if (!confirm("Delete this location and all Pokemon caught here?")) return;
-    await removeLocation(run.id, locationId);
+    await removeLocation(run.id, locationId, run);
   };
 
   const handleEditLocation = (loc: { id: string; name: string }) => {
