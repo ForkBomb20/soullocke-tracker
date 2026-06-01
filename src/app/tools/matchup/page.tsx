@@ -20,9 +20,9 @@ const emptySlots = (): MoveSlot[] => [
 export default function MatchupPage() {
   const [pokemon1, setPokemon1] = useState("");
   const [pokemon2, setPokemon2] = useState("");
-  const [gen, setGen] = useState(4);
-  const [level1, setLevel1] = useState(50);
-  const [level2, setLevel2] = useState(50);
+  const [gen, setGen] = useState(5);
+  const [level1, setLevel1] = useState("50");
+  const [level2, setLevel2] = useState("50");
   const [moves1, setMoves1] = useState<MoveSlot[]>(emptySlots());
   const [moves2, setMoves2] = useState<MoveSlot[]>(emptySlots());
   const [results1v2, setResults1v2] = useState<DamageResult[]>([]);
@@ -99,8 +99,10 @@ export default function MatchupPage() {
       const base1 = Object.fromEntries(data1.stats.map((s) => [s.stat.name, s.base_stat])) as any;
       const base2 = Object.fromEntries(data2.stats.map((s) => [s.stat.name, s.base_stat])) as any;
 
-      const stats1 = computeStats(base1, level1, gen);
-      const stats2 = computeStats(base2, level2, gen);
+      const lvl1 = Number(level1) || 50;
+      const lvl2 = Number(level2) || 50;
+      const stats1 = computeStats(base1, lvl1, gen);
+      const stats2 = computeStats(base2, lvl2, gen);
       setHp1(stats1.hp);
       setHp2(stats2.hp);
 
@@ -130,8 +132,8 @@ export default function MatchupPage() {
         return results;
       };
 
-      setResults1v2(calcSide(movesData1, stats1, stats2, types1, types2, level1));
-      setResults2v1(calcSide(movesData2, stats2, stats1, types2, types1, level2));
+      setResults1v2(calcSide(movesData1, stats1, stats2, types1, types2, lvl1));
+      setResults2v1(calcSide(movesData2, stats2, stats1, types2, types1, lvl2));
     } catch (e: any) {
       setError(e.message || "Something went wrong");
     } finally {
@@ -180,7 +182,7 @@ export default function MatchupPage() {
           </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1">Level</label>
-            <input type="number" value={level1} onChange={(e) => setLevel1(Number(e.target.value))} min={1} max={100}
+            <input type="number" value={level1} onChange={(e) => setLevel1(e.target.value)} min={1} max={100}
               className="w-full bg-gray-900 border border-gray-700 rounded px-2 py-1.5 text-sm focus:outline-none focus:border-indigo-500" />
           </div>
           <MoveSlots slots={moves1} side={1} onUpdate={updateMoveSlot} onSelect={selectMove} onBlur={hideSuggestions} />
@@ -208,7 +210,7 @@ export default function MatchupPage() {
           </div>
           <div>
             <label className="block text-xs text-gray-500 mb-1">Level</label>
-            <input type="number" value={level2} onChange={(e) => setLevel2(Number(e.target.value))} min={1} max={100}
+            <input type="number" value={level2} onChange={(e) => setLevel2(e.target.value)} min={1} max={100}
               className="w-full bg-gray-900 border border-gray-700 rounded px-2 py-1.5 text-sm focus:outline-none focus:border-indigo-500" />
           </div>
           <MoveSlots slots={moves2} side={2} onUpdate={updateMoveSlot} onSelect={selectMove} onBlur={hideSuggestions} />

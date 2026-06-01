@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { addLocation, addPokemon, removeLocation, updateLocationName } from "@/lib/runs";
+import { addLocation, addPokemon, removeLocation, updateLocationName, addFailedCatch, removeFailedCatch } from "@/lib/runs";
 import { searchPokemon } from "@/lib/pokeapi";
 import { searchLocations } from "@/lib/locations";
-import type { Run, Pokemon, LocationEntry } from "@/types/run";
+import type { Run, Pokemon, FailedCatch } from "@/types/run";
 
 interface Props {
   run: Run;
@@ -23,6 +23,7 @@ export function TimelineView({ run }: Props) {
   const locations = Object.values(run.locations || {}).sort((a, b) => a.order - b.order);
   const players = Object.values(run.players || {});
   const allPokemon = Object.values(run.pokemon || {});
+  const allFailedCatches = Object.values(run.failedCatches || {}) as FailedCatch[];
 
   const handleLocationInput = (query: string) => {
     setNewLocationName(query);
@@ -97,6 +98,19 @@ export function TimelineView({ run }: Props) {
     return allPokemon.filter((p) => p.locationId === locationId && p.playerId === playerId);
   };
 
+  const getFailedCatchAt = (locationId: string, playerId: string): FailedCatch | undefined => {
+    return allFailedCatches.find((fc) => fc.locationId === locationId && fc.playerId === playerId);
+  };
+
+  const handleFailedCatch = async () => {
+    if (!addingPokemon) return;
+    await addFailedCatch(run.id, addingPokemon.playerId, addingPokemon.locationId);
+    setAddingPokemon(null);
+    setPokemonSearch("");
+    setSearchResults([]);
+    setNickname("");
+  };
+
   return (
     <div className="space-y-4">
       {/* Location table */}
@@ -141,6 +155,7 @@ export function TimelineView({ run }: Props) {
                 </td>
                 {players.map((player) => {
                   const pokemon = getPokemonAt(loc.id, player.id);
+                  const failedCatch = getFailedCatchAt(loc.id, player.id);
                   return (
                     <td key={player.id} className="px-4 py-3">
                       {pokemon.length > 0 ? (
@@ -148,6 +163,19 @@ export function TimelineView({ run }: Props) {
                           {pokemon.map((p) => (
                             <PokemonChip key={p.id} pokemon={p} color={player.color} runId={run.id} />
                           ))}
+                        </div>
+                      ) : failedCatch ? (
+                        <div className="group/fail flex items-center gap-1">
+                          <span className="text-xs text-red-400/70 italic bg-red-900/20 border border-red-800/30 rounded px-2 py-1">
+                            Failed
+                          </span>
+                          <button
+                            onClick={() => removeFailedCatch(run.id, failedCatch.id)}
+                            className="opacity-0 group-hover/fail:opacity-100 text-gray-500 hover:text-red-400 text-[10px] transition-opacity"
+                            title="Remove failed catch"
+                          >
+                            ✕
+                          </button>
                         </div>
                       ) : (
                         <button
@@ -247,6 +275,12 @@ export function TimelineView({ run }: Props) {
                 </div>
               )}
             </div>
+            <button
+              onClick={handleFailedCatch}
+              className="w-full text-sm text-red-400 hover:text-red-300 border border-red-800/50 hover:border-red-700 bg-red-900/20 rounded py-2 transition-colors"
+            >
+              Mark as Failed Catch
+            </button>
             <button
               onClick={() => setAddingPokemon(null)}
               className="w-full text-sm text-gray-400 hover:text-white border border-gray-700 rounded py-2 transition-colors"

@@ -18,6 +18,13 @@ export interface Pokemon {
   caughtAt?: number; // timestamp
 }
 
+export interface FailedCatch {
+  id: string;
+  playerId: string;
+  locationId: string;
+  timestamp: number;
+}
+
 export interface LocationEntry {
   id: string;
   name: string;
@@ -39,6 +46,7 @@ export interface Run {
   players: Record<string, Player>;
   locations: Record<string, LocationEntry>;
   pokemon: Record<string, Pokemon>;
+  failedCatches?: Record<string, FailedCatch>;
 }
 
 export const REGIONS = [

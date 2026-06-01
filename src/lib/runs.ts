@@ -1,7 +1,7 @@
 import { ref, set, get, update, remove, push, onValue, off } from "firebase/database";
 import { getDb } from "./firebase";
 import { v4 as uuidv4 } from "uuid";
-import type { Run, Player, LocationEntry, Pokemon, PokemonLocation } from "@/types/run";
+import type { Run, Player, LocationEntry, Pokemon, PokemonLocation, FailedCatch } from "@/types/run";
 
 export async function createRun(name: string, region: string, game: string, players: { name: string; color: string }[]): Promise<string> {
   const runId = uuidv4().slice(0, 8);
@@ -149,4 +149,15 @@ export async function removePlayer(runId: string, playerId: string): Promise<voi
 
 export async function updateRunName(runId: string, name: string): Promise<void> {
   await update(ref(getDb(), `runs/${runId}`), { name });
+}
+
+export async function addFailedCatch(runId: string, playerId: string, locationId: string): Promise<string> {
+  const fcId = uuidv4().slice(0, 8);
+  const failedCatch: FailedCatch = { id: fcId, playerId, locationId, timestamp: Date.now() };
+  await set(ref(getDb(), `runs/${runId}/failedCatches/${fcId}`), failedCatch);
+  return fcId;
+}
+
+export async function removeFailedCatch(runId: string, failedCatchId: string): Promise<void> {
+  await remove(ref(getDb(), `runs/${runId}/failedCatches/${failedCatchId}`));
 }

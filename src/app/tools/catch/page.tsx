@@ -14,7 +14,7 @@ const STATUSES = ["none", "asleep", "frozen", "paralyzed", "poisoned", "burned"]
 
 export default function CatchPage() {
   const [pokemon, setPokemon] = useState("");
-  const [gen, setGen] = useState(4);
+  const [gen, setGen] = useState(5);
   const [ball, setBall] = useState("ultra-ball");
   const [hpPercent, setHpPercent] = useState(50);
   const [status, setStatus] = useState("none");

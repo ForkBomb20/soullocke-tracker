@@ -1,6 +1,6 @@
 "use client";
 
-import type { Run, Pokemon } from "@/types/run";
+import type { Run, Pokemon, FailedCatch } from "@/types/run";
 
 interface Props {
   run: Run;
@@ -9,6 +9,7 @@ interface Props {
 export function SummaryView({ run }: Props) {
   const players = Object.values(run.players || {});
   const allPokemon = Object.values(run.pokemon || {});
+  const allFailedCatches = Object.values(run.failedCatches || {}) as FailedCatch[];
   const locations = Object.values(run.locations || {}).sort((a, b) => a.order - b.order);
 
   const getTeam = (playerId: string): Pokemon[] =>
@@ -76,17 +77,32 @@ export function SummaryView({ run }: Props) {
       .sort((a, b) => b.kills - a.kills);
   };
 
+  const getFailedCatchStats = (): { name: string; fails: number }[] => {
+    const failMap: Record<string, number> = {};
+    for (const fc of allFailedCatches) {
+      const player = run.players[fc.playerId];
+      const name = player?.name || "Unknown";
+      failMap[name] = (failMap[name] || 0) + 1;
+    }
+    return Object.entries(failMap)
+      .map(([name, fails]) => ({ name, fails }))
+      .sort((a, b) => b.fails - a.fails);
+  };
+
   const totalEncounters = countUniqueEncounters();
   const totalDeaths = countUniqueDeaths();
+  const totalFailedCatches = allFailedCatches.length;
   const killStats = getKillStats();
+  const failedCatchStats = getFailedCatchStats();
 
   return (
     <div className="space-y-6">
       {/* Run stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <StatCard label="Locations" value={locations.length} />
         <StatCard label="Encounters" value={totalEncounters} />
         <StatCard label="Deaths" value={totalDeaths} />
+        <StatCard label="Failed Catches" value={totalFailedCatches} />
         <StatCard label="Players" value={players.length} />
       </div>
 
@@ -99,6 +115,21 @@ export function SummaryView({ run }: Props) {
               <div key={name} className="flex items-center justify-between text-sm">
                 <span>{name}</span>
                 <span className="text-red-400 font-medium">{kills} kill{kills !== 1 ? "s" : ""}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Failed catch leaderboard */}
+      {failedCatchStats.length > 0 && (
+        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4">
+          <h3 className="text-sm font-medium text-gray-400 mb-3">Failed Catch Attribution</h3>
+          <div className="space-y-2">
+            {failedCatchStats.map(({ name, fails }) => (
+              <div key={name} className="flex items-center justify-between text-sm">
+                <span>{name}</span>
+                <span className="text-orange-400 font-medium">{fails} failed catch{fails !== 1 ? "es" : ""}</span>
               </div>
             ))}
           </div>

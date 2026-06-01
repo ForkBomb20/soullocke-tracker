@@ -10,6 +10,24 @@ const VERSION_GROUPS = [
   "sun-moon", "ultra-sun-ultra-moon", "sword-shield", "scarlet-violet",
 ];
 
+const VERSION_GROUP_GEN: Record<string, number> = {
+  "red-blue": 1, "yellow": 1,
+  "gold-silver": 2, "crystal": 2,
+  "ruby-sapphire": 3, "emerald": 3, "firered-leafgreen": 3,
+  "diamond-pearl": 4, "platinum": 4, "heartgold-soulsilver": 4,
+  "black-white": 5, "black-2-white-2": 5,
+  "x-y": 6, "omega-ruby-alpha-sapphire": 6,
+  "sun-moon": 7, "ultra-sun-ultra-moon": 7,
+  "sword-shield": 8, "scarlet-violet": 9,
+};
+
+const GEN_ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
+
+function bulbapediaUrl(moveName: string, gen: number): string {
+  const formatted = moveName.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join("_");
+  return `https://bulbapedia.bulbagarden.net/wiki/${formatted}_(move)/Generation_${GEN_ROMAN[gen] || "V"}`;
+}
+
 const TYPE_COLORS: Record<string, string> = {
   normal: "#A8A878", fire: "#F08030", water: "#6890F0", electric: "#F8D030",
   grass: "#78C850", ice: "#98D8D8", fighting: "#C03028", poison: "#A040A0",
@@ -30,7 +48,7 @@ interface MoveEntry {
 
 export default function LearnsetPage() {
   const [pokemon, setPokemon] = useState("");
-  const [game, setGame] = useState("diamond-pearl");
+  const [game, setGame] = useState("black-white");
   const [moves, setMoves] = useState<MoveEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -150,7 +168,10 @@ export default function LearnsetPage() {
               {moves.map((m, i) => (
                 <tr key={`${m.name}-${i}`} className="border-b border-gray-800/30 hover:bg-gray-800/30">
                   <td className="px-3 py-1.5 text-gray-400">{m.level || "—"}</td>
-                  <td className="px-3 py-1.5 font-medium capitalize">{m.name.replace(/-/g, " ")}</td>
+                  <td className="px-3 py-1.5 font-medium capitalize">
+                    <a href={bulbapediaUrl(m.name, VERSION_GROUP_GEN[game] || 5)} target="_blank" rel="noopener noreferrer"
+                      className="text-indigo-400 hover:text-indigo-300 hover:underline">{m.name.replace(/-/g, " ")}</a>
+                  </td>
                   <td className="px-3 py-1.5">
                     <span className="px-1.5 py-0.5 rounded text-[10px] capitalize font-medium"
                       style={{ backgroundColor: TYPE_COLORS[m.type] + "30", color: TYPE_COLORS[m.type] }}>

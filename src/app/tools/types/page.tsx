@@ -20,7 +20,7 @@ const TYPE_COLORS: Record<string, string> = {
 
 export default function TypesPage() {
   const [pokemon, setPokemon] = useState("");
-  const [gen, setGen] = useState(9);
+  const [gen, setGen] = useState(5);
   const [defTypes, setDefTypes] = useState<string[]>([]);
   const [matchups, setMatchups] = useState<{ type: string; mult: number }[]>([]);
   const [loading, setLoading] = useState(false);
