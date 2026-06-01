@@ -107,6 +107,7 @@ export interface MoveData {
   accuracy: number | null;
   pp: number;
   effect_entries: { effect: string; short_effect: string; language: { name: string } }[];
+  flavor_text_entries: { flavor_text: string; language: { name: string }; version_group: { name: string } }[];
   past_values: { accuracy: number | null; power: number | null; pp: number | null; type: { name: string } | null; generation: { name: string } }[];
 }
 

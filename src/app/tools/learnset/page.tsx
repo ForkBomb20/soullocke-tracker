@@ -31,6 +31,7 @@ interface MoveEntry {
   power: number | null;
   accuracy: number | null;
   pp: number;
+  description: string;
 }
 
 export default function LearnsetPage() {
@@ -72,6 +73,11 @@ export default function LearnsetPage() {
       const moveDetails = await Promise.all(
         levelUpMoves.map(async (m) => {
           const data = await getMove(m.name);
+          const flavorEntry = data.flavor_text_entries?.find(
+            (e) => e.language.name === "en" && e.version_group.name === game
+          ) || data.flavor_text_entries?.find((e) => e.language.name === "en");
+          const description = flavorEntry?.flavor_text.replace(/\n|\f/g, " ") ||
+            data.effect_entries?.find((e) => e.language.name === "en")?.short_effect || "";
           return {
             name: m.name,
             level: m.level,
@@ -80,6 +86,7 @@ export default function LearnsetPage() {
             power: data.power,
             accuracy: data.accuracy,
             pp: data.pp,
+            description,
           };
         })
       );
@@ -155,9 +162,14 @@ export default function LearnsetPage() {
               {moves.map((m, i) => (
                 <tr key={`${m.name}-${i}`} className="border-b border-gray-800/30 hover:bg-gray-800/30">
                   <td className="px-3 py-1.5 text-gray-400">{m.level || "—"}</td>
-                  <td className="px-3 py-1.5 font-medium capitalize">
+                  <td className="px-3 py-1.5 font-medium capitalize relative group/move">
                     <a href={bulbapediaUrl(m.name)} target="_blank" rel="noopener noreferrer"
                       className="text-indigo-400 hover:text-indigo-300 hover:underline">{m.name.replace(/-/g, " ")}</a>
+                    {m.description && (
+                      <div className="absolute left-0 bottom-full mb-1 hidden group-hover/move:block z-20 w-64 px-3 py-2 text-xs text-gray-200 bg-gray-800 border border-gray-700 rounded shadow-lg pointer-events-none normal-case">
+                        {m.description}
+                      </div>
+                    )}
                   </td>
                   <td className="px-3 py-1.5">
                     <span className="px-1.5 py-0.5 rounded text-[10px] capitalize font-medium"
