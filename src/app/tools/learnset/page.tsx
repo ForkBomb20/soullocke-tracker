@@ -166,7 +166,9 @@ export default function LearnsetPage() {
                     <a href={bulbapediaUrl(m.name)} target="_blank" rel="noopener noreferrer"
                       className="text-indigo-400 hover:text-indigo-300 hover:underline">{m.name.replace(/-/g, " ")}</a>
                     {m.description && (
-                      <div className="absolute left-0 top-full mt-1 hidden group-hover/move:block z-20 w-64 px-3 py-2 text-xs text-gray-200 bg-gray-800 border border-gray-700 rounded shadow-lg pointer-events-none normal-case">
+                      <div className={`absolute left-0 hidden group-hover/move:block z-20 w-64 px-3 py-2 text-xs text-gray-200 bg-gray-800 border border-gray-700 rounded shadow-lg pointer-events-none normal-case ${
+                        i < moves.length / 2 ? "top-full mt-1" : "bottom-full mb-1"
+                      }`}>
                         {m.description}
                       </div>
                     )}
