@@ -145,7 +145,7 @@ export default function LearnsetPage() {
       {error && <div className="text-red-400 text-sm bg-red-900/20 border border-red-800 rounded px-3 py-2">{error}</div>}
 
       {moves.length > 0 && (
-        <div className="bg-gray-900 border border-gray-800 rounded-lg overflow-hidden">
+        <div className="bg-gray-900 border border-gray-800 rounded-lg">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-800 text-gray-400">
@@ -166,7 +166,7 @@ export default function LearnsetPage() {
                     <a href={bulbapediaUrl(m.name)} target="_blank" rel="noopener noreferrer"
                       className="text-indigo-400 hover:text-indigo-300 hover:underline">{m.name.replace(/-/g, " ")}</a>
                     {m.description && (
-                      <div className="absolute left-0 bottom-full mb-1 hidden group-hover/move:block z-20 w-64 px-3 py-2 text-xs text-gray-200 bg-gray-800 border border-gray-700 rounded shadow-lg pointer-events-none normal-case">
+                      <div className="absolute left-0 top-full mt-1 hidden group-hover/move:block z-20 w-64 px-3 py-2 text-xs text-gray-200 bg-gray-800 border border-gray-700 rounded shadow-lg pointer-events-none normal-case">
                         {m.description}
                       </div>
                     )}
